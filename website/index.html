@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fc">
+  <title>Little Robot Lab · 小机器人学习实验室</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="styles/lab.css">
+</head>
+<body>
+  <header><div class="container topbar">
+    <div class="brand"><img src="assets/logo.svg" alt="" width="38" height="38">Little Robot Lab</div>
+    <button class="badge" id="status" data-open="connect"><span></span><b id="statusText"></b></button>
+    <nav>
+      <button id="lang" class="ghost" data-icon="globe">EN</button>
+      <button id="sound" class="iconbtn" data-icon="volume" data-tip="mute"></button>
+      <button class="iconbtn" data-open="settings" data-icon="settings" data-tip="settings"></button>
+      <button id="connectBtn" class="primary" data-open="connect" data-icon="bluetooth"><span data-msg="connect"></span></button>
+    </nav>
+  </div></header>
+  <main class="container">
+    <!-- The animated face reflects the current state of the robot or simulator. -->
+    <section class="banner">
+      <div class="pet" id="pet" aria-hidden="true">
+        <svg viewBox="0 0 200 136" fill="none">
+          <defs>
+            <linearGradient id="porcelain" x1="0.25" x2="0.7" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#f5f8ff"/><stop offset="1" stop-color="#c6d4f5"/></linearGradient>
+            <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#334173"/><stop offset="1" stop-color="#172043"/></linearGradient>
+          </defs>
+          <ellipse cx="100" cy="131" rx="72" ry="5" fill="#cdd7ff"/>
+          <g fill="url(#porcelain)" stroke="#97a9dc" stroke-width="1.8">
+            <path d="M65 138v-18q0-25 35-26t35 26v18"/><path d="M61 110q-21 5-17 30h13zM136 112q16-11 22-22c8-16 24-4 16 11q-13 22-35 28z"/>
+          </g>
+          <rect x="86" y="119" width="28" height="11" rx="5" fill="#849cff"/><circle cx="94" cy="124.5" r="2.6" fill="white"/>
+          <g id="head">
+            <path d="M99 32V13" stroke="#788ee2" stroke-width="4"/><circle cx="99" cy="13" r="7" fill="#677cf1"/><circle cx="97" cy="11" r="2" fill="white"/>
+            <rect x="31" y="52" width="138" height="30" rx="12" fill="#7a90ef" stroke="#596fd6" stroke-width="2"/>
+            <rect x="41" y="26" width="118" height="82" rx="36" fill="url(#porcelain)" stroke="#98abe5" stroke-width="1.8"/>
+            <rect x="52" y="38" width="96" height="56" rx="24" fill="url(#glass)"/>
+            <path d="M61 56q4-10 19-11h28" stroke="#ffffff" opacity=".15" stroke-width="4" stroke-linecap="round"/>
+            <g stroke="#9affeb" stroke-linecap="round" stroke-width="6" id="eyes"><path d="M76 58v12m48-12v12"/></g>
+            <path id="mouth" d="M94 77q6 7 12 0" stroke="#9affeb" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#ffa4b9"><ellipse cx="68" cy="78" rx="6" ry="2.9"/><ellipse cx="132" cy="78" rx="6" ry="2.9"/></g>
+          </g>
+          <path d="M22 23q1 10 10 11-9 1-10 11-2-10-11-11 9-1 11-11M177 41q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#ffba47"/>
+          <path d="M147 18l4-10m3 15 12-5M26 95l7-3m-4 12 5-4" stroke="#7b90ee" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="hello"><h1 id="mood" aria-live="polite"></h1><p id="guidance"></p></div>
+      <div class="modes segmented" role="group">
+        <button data-mode="auto" data-icon="spark"><span data-msg="auto"></span></button>
+        <button data-mode="manual" data-icon="hand"><span data-msg="manual"></span></button>
+      </div>
+    </section>
+    <div id="alert" role="alert" hidden></div>
+    <!-- Compare the live gesture with a learned path or a saved example. -->
+    <section class="boards">
+      <article class="panel input">
+        <div class="paneltitle"><h2 data-icon="pen"><span data-msg="your"></span></h2>
+          <div class="grid-buttons segmented"><button data-grid="8">8×8</button><button data-grid="16" class="active">16×16</button></div>
+        </div>
+        <div class="plot"><canvas id="live" data-tip="your"></canvas><span class="live-tag" id="recording" hidden></span></div>
+        <div class="panelbottom"><div class="readings"><span id="coordinates">X 0.00 &nbsp; Y 0.00</span><span id="center"></span></div>
+          <button class="textbtn" id="clearInk" data-icon="erase"><span data-msg="clearInk"></span></button>
+        </div>
+      </article>
+      <article class="panel memory">
+        <div class="paneltitle"><h2 data-icon="stack"><span data-msg="memory"></span></h2>
+          <select id="history" data-tip="history"></select>
+        </div>
+        <div class="plot">
+          <canvas id="model" data-tip="memory"></canvas>
+          <div id="empty"><img src="assets/memory.svg" alt="" width="116" height="90"><b data-msg="empty"></b><span data-msg="emptyHint"></span></div>
+          <div class="model-label" id="modelLabel" hidden></div>
+        </div>
+        <div class="panelbottom"><label class="toggle"><input id="compare" type="checkbox"><span></span><b data-msg="overlay"></b></label>
+          <button id="replay" class="textbtn" data-icon="replay"><span data-msg="replay"></span></button>
+        </div>
+      </article>
+    </section>
+    <section id="result" class="result" hidden><div id="scores"></div><div id="feedback"></div></section>
+    <section class="ribbon">
+      <h2 data-msg="actions"></h2><span class="count" id="count"></span>
+      <div class="commands">
+        <button id="undo" class="ghost" data-icon="undo"><span data-msg="undo"></span></button>
+        <button id="guess" class="outline" data-icon="spark"><span data-msg="guess"></span></button>
+        <button id="cancel" class="outline" hidden data-msg="cancel"></button>
+        <button id="finish" class="primary" hidden data-icon="check"><span data-msg="finish"></span></button>
+        <button id="stop" class="danger" data-icon="stop"><span data-msg="stop"></span></button>
+      </div>
+    </section>
+    <!-- JavaScript builds one card for each action and fills the selected sample bank. -->
+    <section class="cards" id="cards"></section>
+    <section id="bank" class="panel" hidden>
+      <div class="bank-head"><h2 id="bankTitle"></h2><div id="legend">
+        <span class="included" data-msg="included"></span><span class="reserve" data-msg="reserve"></span><span class="held" data-msg="held"></span>
+      </div></div>
+      <div id="slots"></div>
+      <div class="bank-foot"><span id="bankHelp"></span><button id="backToModel" class="textbtn" data-icon="stack"><span data-msg="fused"></span></button></div>
+    </section>
+    <footer><span id="robotInfo"></span><div><button class="textbtn" data-icon="sliders" id="calibrate"><span data-msg="calibrate"></span></button><button class="textbtn" data-open="settings" data-icon="download"><span data-msg="records"></span></button></div></footer>
+  </main>
+  <!-- Choose a connection before sending commands to a physical robot. -->
+  <dialog id="connect">
+    <div class="dialogtitle"><h2 data-msg="connect"></h2><button data-close class="iconbtn" data-icon="close" data-tip="close"></button></div>
+    <p data-msg="connectGuide"></p>
+    <button class="choice" data-kind="ble" data-icon="bluetooth"><span><b data-msg="ble"></b><small data-msg="bleIntro"></small></span></button>
+    <button class="choice" data-kind="usb" data-icon="usb"><span><b data-msg="usb"></b><small data-msg="usbIntro"></small></span></button>
+    <button class="choice" data-kind="sim" data-icon="pen"><span><b data-msg="sim"></b><small data-msg="simIntro"></small></span></button>
+    <div id="connectMsg" role="status"></div><button class="outline full" id="disconnect" data-msg="disconnect"></button>
+  </dialog>
+  <dialog id="settings">
+    <div class="dialogtitle"><h2 data-msg="settings"></h2><button data-close class="iconbtn" data-icon="close" data-tip="close"></button></div>
+    <p data-msg="memoryHint"></p>
+    <div class="dialogrow"><button id="export" class="outline" data-icon="download"><span data-msg="export"></span></button><button class="outline" id="import" data-icon="upload"><span data-msg="import"></span></button><input id="file" type="file" accept=".json" hidden></div>
+    <div id="forgetList"></div>
+    <button id="clear" class="danger full" data-msg="clear"></button>
+    <hr><h3 data-msg="records"></h3><p id="logSummary"></p>
+    <div class="dialogrow"><button class="outline" id="csv" data-msg="csv"></button><button class="ghost" id="clearLogs" data-msg="clearLogs"></button></div>
+    <div id="irTools"><hr><h3 data-msg="irTest"></h3><p data-msg="hold"></p><div class="dialogrow"><button class="outline" data-hand="1" data-msg="left"></button><button class="outline" data-hand="2" data-msg="right"></button></div></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="scripts/lab.js"></script>
+</body>
+</html>
